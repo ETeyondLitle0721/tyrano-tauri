@@ -12,6 +12,8 @@ const params = new URLSearchParams(queryString);
 const work_id = params.get('work_id');
 const target_lang = params.get('lang').toUpperCase();
 
+const novecole_map_lang = { "scenes": {}, "charas": {}, "tags": {} };
+
 //翻訳中のローディング画像
 //ローディング画像
 let _j_loading_svg = $("<img src='./trans/spin_loading.svg' />");
@@ -80,7 +82,6 @@ for(let i=0;i<TYRANO.kag.ftag.array_tag.length;i++){
 */
 
 TYRANO.kag.lang = target_lang;
-TYRANO.kag.map_lang={ "scenes": {}, "charas": {}, "tags": {} };
 
 
 //タイトルへ戻るの調整
@@ -199,30 +200,44 @@ const trans_text = async (result)=>{
         || Object.keys(map_trans.image).length!=0
     ){
         
-        let lang = TYRANO.kag.lang.toUpperCase();
+        let lang = target_lang;
         
         let trans_obj = {};
         
-        let trans_check = await check_trans(work_id,TYRANO.kag.stat.current_scenario,lang);
-        
-        if(trans_check.data.data.hit==true){
-            trans_obj = trans_check.data.data;
-        }else{
+        try{
+            let trans_check = await check_trans(work_id,TYRANO.kag.stat.current_scenario,lang);
             
-            
-            _j_loading_svg.show();
-        
-            let trans_result = await get_trans(work_id,TYRANO.kag.stat.current_scenario,lang,map_trans);
-            trans_obj = trans_result.data.data;
-            
-            if(trans_obj.err_msg){
-                alert(trans_obj.err_msg);
-                return result;
+            if(trans_check.data.data.hit==true){
+                trans_obj = trans_check.data.data;
+            }else{
+                
+                
+                _j_loading_svg.show();
+
+                console.log("get_trans payload",{
+                    work_id:work_id,
+                    scenario:TYRANO.kag.stat.current_scenario,
+                    lang:lang,
+                    size:JSON.stringify(map_trans).length,
+                    map_trans:map_trans,
+                });
+
+                let trans_result = await get_trans(work_id,TYRANO.kag.stat.current_scenario,lang,map_trans);
+                trans_obj = trans_result.data.data;
+                
+                if(trans_obj.err_msg){
+                    alert(trans_obj.err_msg);
+                    return result;
+                }
+                
+                _j_loading_svg.hide();
+          
+                
             }
-            
+        }catch(e){
+            console.error("translation failed, fallback to original text",e);
             _j_loading_svg.hide();
-      
-            
+            return result;
         }
         
     	//変換後の状態
@@ -234,8 +249,8 @@ const trans_text = async (result)=>{
             trans_obj.array_chara[key] = $.trim(trans_obj.array_chara[key])
         }
         
-        TYRANO.kag.map_lang["scenes"][TYRANO.kag.stat.current_scenario] = trans_obj.array_scenario;
-        TYRANO.kag.map_lang["charas"] = $.extend({},TYRANO.kag.map_lang["charas"],trans_obj.array_chara);
+        novecole_map_lang["scenes"][TYRANO.kag.stat.current_scenario] = trans_obj.array_scenario;
+        novecole_map_lang["charas"] = $.extend({},novecole_map_lang["charas"],trans_obj.array_chara);
         
         //イメージの差し替え。全体で使用するからね。
         //翻訳が終わったらここに格納する
@@ -270,16 +285,24 @@ const trans_text = async (result)=>{
 }
 
 const postForm = async (url,formdata)=>{
+    const body = formdata.toString();
     const response = await fetch(url,{
         method:"POST",
-        body:formdata,
+        headers:{
+            "Content-Type":"application/x-www-form-urlencoded;charset=utf-8",
+            "Accept":"application/json, text/plain, */*",
+        },
+        body:body,
     });
 
+    const response_text = await response.text();
+
     if(!response.ok){
-        throw new Error("HTTP " + response.status);
+        console.error("translation request failed",url,response.status,response_text.substring(0,3000));
+        throw new Error("HTTP " + response.status + ": " + response_text.substring(0,3000));
     }
 
-    return { data: await response.json() };
+    return { data: JSON.parse(response_text) };
 }
 
 const get_trans = async (work_id,scenario,lang,map_trans)=>{
@@ -482,14 +505,12 @@ function make_map_scene(array_s){
 
 TYRANO.kag.convertLang=(scenario, array_s)=> {
     
-    if (TYRANO.kag.lang == "") return array_s;
-
-    if (!TYRANO.kag.map_lang["scenes"][scenario]) {
+    if (!novecole_map_lang["scenes"][scenario]) {
         return array_s;
     }
 
-    let map_trans = TYRANO.kag.map_lang["scenes"][scenario];
-    let map_charas = TYRANO.kag.map_lang["charas"];
+    let map_trans = novecole_map_lang["scenes"][scenario];
+    let map_charas = novecole_map_lang["charas"];
     
     let is_script = false;
 
