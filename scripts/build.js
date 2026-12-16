@@ -331,7 +331,7 @@ async function stage_prepare(game_id, electron_file, metadata) {
         const product_name = game_info.ja?.title || game_info.en?.title || download_info.title;
         conf.productName = "NovelGame #" + game_id.toString().padStart(6, "0");
         conf.app.windows[0].title = product_name;
-        conf.identifier = conf.identifier.replace(/[0-9]+$/, String(game_id));
+        conf.identifier = conf.identifier.replace(/\.[^.]+$/, ".g" + game_id);
         fs.writeFileSync(TAURI_CONF, JSON.stringify(conf, null, 2) + "\n");
         logger.tlog("tauri.conf.json", product_name, conf.identifier);
 

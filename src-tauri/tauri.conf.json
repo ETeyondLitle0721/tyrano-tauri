@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "NovelGame #014813",
   "version": "0.1.0",
-  "identifier": "com.eteyondlitle.tyrano-tauri.14813",
+  "identifier": "com.eteyondlitle.tyrano-tauri.g14813",
   "build": {
     "frontendDist": "../src"
   },
