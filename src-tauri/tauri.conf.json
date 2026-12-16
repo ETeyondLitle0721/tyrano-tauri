@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "tyrano-tauri",
+  "productName": "NovelGame #014813",
   "version": "0.1.0",
-  "identifier": "com.eteyondlitle.tyrano-tauri",
+  "identifier": "com.eteyondlitle.tyrano-tauri.14813",
   "build": {
     "frontendDist": "../src"
   },
@@ -10,9 +10,9 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "tyrano-tauri",
+        "title": "深窓の病",
         "width": 800,
-        "height": 600
+        "height": 450
       }
     ],
     "security": {
