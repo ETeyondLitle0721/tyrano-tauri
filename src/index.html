@@ -1,982 +1,556 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="zh-CN">
 <head>
-    <title>Loading TyranoScript</title>
-
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
-    <meta name="robots" content="noindex,nofollow" />
-
-    <link href="./tyrano/tyrano.css" rel="stylesheet" />
-    <link href="./tyrano/libs/jquery-ui/jquery-ui.css" rel="stylesheet" />
-
-    <script>
-        if (!document.location.search.includes("lang")) {
-            document.location.href = "/?lang=ZH-HANS&work_id=14813";
-        }
-    </script>
-
-    <!-- jQuery -->
-    <script src="./tyrano/libs/jquery-3.6.0.min.js"></script>
-    <script>
-        try {
-            window.jQuery = window.$ = require("./tyrano/libs/jquery-3.6.0.min.js");
-        } catch (e) { }
-
-        try {
-
-            if (window.studio_api) {
-                //Win Macなど パッケージング時 
-                window.studio_api = window.studio_api;
-                window.process = window.studio_api.ipcRenderer.sendSync("getProcess");
-            } else if (window.opener.window.studio_api) {
-                //プレビューのとき
-                window.studio_api = window.opener.window.studio_api;
-                window.process = window.opener.window.studio_api.ipcRenderer.sendSync("getProcess");
-            }
-
-        } catch (e) {
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">启动器 · NovelGame</title>
+    <style>
+        :root {
+            --bg: #12131a;
+            --panel: #1c1e28;
+            --panel-border: #2c3040;
+            --text: #e8e9ef;
+            --muted: #9498a8;
+            --accent: #e0a0a0;
+            --accent-soft: rgba(224, 160, 160, 0.14);
         }
 
-    </script>
+        * { box-sizing: border-box; }
 
-    <!-- jQuery Plugins -->
-    <script src="./tyrano/libs/jquery-migrate-1.4.1.js"></script>
-    <script src="./tyrano/libs/jquery-ui/jquery-ui.min.js"></script>
-    <script src="./tyrano/libs/jquery.a3d.js"></script>
-    <script src="./tyrano/libs/jsrender.min.js"></script>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text);
+            background: radial-gradient(circle at 50% 0%, #262335 0%, var(--bg) 60%);
+            font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+        }
 
-    <!-- 廃止予定 alertify.js -->
-    <link href="./tyrano/libs/alertify/alertify.core.css" rel="stylesheet" />
-    <link href="./tyrano/libs/alertify/alertify.default.css" rel="stylesheet" />
-    <script src="./tyrano/libs/alertify/alertify.min.js"></script>
+        .launcher {
+            width: 100%;
+            max-width: 660px;
+            padding: 26px 28px;
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            background: var(--panel);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+        }
 
-    <!-- remodal -->
-    <link href="./tyrano/libs/remodal/remodal.css" rel="stylesheet" />
-    <link href="./tyrano/libs/remodal/remodal-default-theme.css" rel="stylesheet" />
-    <script src="./tyrano/libs/remodal/remodal.js"></script>
+        header { margin-bottom: 20px; }
 
-    <!-- html2canvas -->
-    <script src="./tyrano/libs/html2canvas.js"></script>
+        header h1 {
+            margin: 0 0 4px;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
 
-    <!-- KeyConfig.js -->
-    <script src="./data/system/KeyConfig.js"></script>
+        header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
 
-    <!-- tyrano -->
-    <script src="./tyrano/lang.js"></script>
-    <script src="./tyrano/libs.js"></script>
-    <script src="./tyrano/tyrano.js"></script>
-    <script src="./tyrano/tyrano.base.js"></script>
-    <script src="./tyrano/plugins/kag/kag.js"></script>
-    <script src="./tyrano/plugins/kag/kag.event.js"></script>
-    <script src="./tyrano/plugins/kag/kag.key_mouse.js"></script>
-    <script src="./tyrano/plugins/kag/kag.layer.js"></script>
-    <script src="./tyrano/plugins/kag/kag.menu.js"></script>
-    <script src="./tyrano/plugins/kag/kag.parser.js"></script>
-    <script src="./tyrano/plugins/kag/kag.rider.js"></script>
-    <script src="./tyrano/plugins/kag/kag.studio_v6.js"></script>
-    <script src="./tyrano/plugins/kag/kag.tag_audio.js"></script>
-    <script src="./tyrano/plugins/kag/kag.tag_camera.js"></script>
-    <script src="./tyrano/plugins/kag/kag.tag_ext.js"></script>
-    <script src="./tyrano/plugins/kag/kag.tag_system.js"></script>
-    <script src="./tyrano/plugins/kag/kag.tag_vchat.js"></script>
-    <script src="./tyrano/plugins/kag/kag.tag_ar.js"></script>
-    <script src="./tyrano/plugins/kag/kag.tag_three.js"></script>
-    <script src="./tyrano/plugins/kag/kag.tag.js"></script>
+        .section { margin-top: 18px; }
 
-    <!-- Others -->
-    <link href="./tyrano/libs/textillate/assets/animate.css" rel="stylesheet" />
-    <script src="./tyrano/libs/textillate/assets/jquery.lettering.js"></script>
-    <script src="./tyrano/libs/textillate/jquery.textillate.js"></script>
-    <script src="./tyrano/libs/jquery.touchSwipe.min.js"></script>
-    <script src="./tyrano/libs/howler.js"></script>
-    <script src="./tyrano/libs/jsQR.js"></script>
-    <script src="./tyrano/libs/anime.min.js"></script>
-    <script src="./tyrano/libs/lz-string.min.js"></script>
+        .section-title {
+            margin: 0 0 10px;
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
 
-    <!-- Trans: 修改自官方网站的 novecole_trans.js，改用axios为fetch -->
+        .language-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .lang {
+            padding: 6px 12px;
+            border: 1px solid var(--panel-border);
+            border-radius: 999px;
+            color: var(--muted);
+            background: transparent;
+            font: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            transition: color .15s, border-color .15s, background .15s;
+        }
+
+        .lang:hover { color: var(--text); border-color: var(--accent); }
+
+        .lang.active {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .game {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 14px;
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .game-cover {
+            flex: 0 0 72px;
+            height: 96px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: linear-gradient(160deg, #3a3040, #1a1c26);
+        }
+
+        .game-info { flex: 1; min-width: 0; }
+
+        .game-title {
+            margin: 2px 0 2px;
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .game-author {
+            margin: 0 0 8px;
+            color: var(--accent);
+            font-size: 11px;
+        }
+
+        .game-intro {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            display: -webkit-box;
+            line-clamp: 3;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .fullscreen-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .fullscreen-row input {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .hint {
+            margin: 8px 0 0 24px;
+            color: #b99a7a;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .start,
+        .always-this-way {
+            padding: 11px 16px;
+            border-radius: 10px;
+            font: inherit;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: filter .15s, background .15s, border-color .15s;
+        }
+
+        .start {
+            flex: 1;
+            border: none;
+            color: #1a1418;
+            background: var(--accent);
+        }
+
+        .always-this-way {
+            border: 1px solid var(--panel-border);
+            color: var(--text);
+            background: transparent;
+            white-space: nowrap;
+        }
+
+        .always-this-way:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .start:hover { filter: brightness(1.08); }
+        .start:disabled,
+        .always-this-way:disabled { opacity: .5; cursor: default; filter: none; }
+    </style>
+</head>
+<body>
+    <main class="launcher">
+        <section class="section">
+            <h2 class="section-title" id="label-language">界面语言</h2>
+            <div class="language-list" id="language-list"></div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title" id="label-game-info">游戏信息</h2>
+            <div class="game">
+                <img class="game-cover" id="game-cover" alt="封面" hidden>
+                <div class="game-info">
+                    <h3 class="game-title" id="game-title"></h3>
+                    <p class="game-author" id="game-author"></p>
+                    <p class="game-intro" id="game-intro"></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title" id="label-display-mode">显示模式（针对移动端设备，桌面端可忽略）</h2>
+            <label class="fullscreen-row">
+                <input type="checkbox" id="fullscreen">
+                <span id="label-fullscreen">全屏游玩</span>
+            </label>
+            <p class="hint" id="fullscreen-hint">提示：进入游戏后可能无法再次切换全屏，如需更改只能重启应用程序（然后您会重新看到这个界面）。</p>
+        </section>
+
+        <div class="actions">
+            <button class="start" id="start">确认选择并开始游戏</button>
+            <button type="button" class="always-this-way" id="always-this-way">之后都这样</button>
+        </div>
+    </main>
+
     <script>
-        window.initNovecole = function () {
+        const LANGUAGES = [
+            ["en", "English"],
+            ["zh-hans", "简体中文"],
+            ["zh-hant", "繁體中文"],
+            ["ko", "한국어"],
+            ["ru", "Русский"],
+            ["de", "Deutsch"],
+            ["fr", "Français"],
+            ["es", "Español"],
+            ["pt-br", "Português (BR)"],
+            ["ja", "日本語"]
+        ];
 
-            //ノベコレ。動作高速化対応
-
-            let flag_img_interval = false;
-
-            // URLのクエリ文字列を取得
-            const queryString = window.location.search;
-            const params = new URLSearchParams(queryString);
-
-            const work_id = params.get('work_id');
-            const target_lang = params.get('lang').toUpperCase();
-
-            const novecole_map_lang = { "scenes": {}, "charas": {}, "tags": {} };
-
-            //翻訳中のローディング画像
-            //ローディング画像
-            let _j_loading_svg = $(`<?xml version="1.0" encoding="utf-8"?>
-<svg width='32px' height='32px' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid" class="uil-spin">
-  <rect x="0" y="0" width="100" height="100" fill="none" class="bk"></rect>
-  <g transform="translate(50 50)">
-    <g transform="rotate(0) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(45) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.12s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.12s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(90) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.25s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.25s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(135) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.37s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.37s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(180) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.5s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.5s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(225) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.62s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.62s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(270) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.75s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.75s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(315) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.87s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.87s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-  </g>
-</svg>`);
-            _j_loading_svg.css({
-                "position": "absolute",
-                "left": 20,
-                "top": 20,
-                "z-index": 999999999,
-                "width": 32,
-                "display": "none",
-            });
-
-            $(".tyrano_base").append(_j_loading_svg);
-
-
-            var map_tmp_chara = {};
-            var map_tmp_image = {};
-
-            var map_trans = { "scenes": {}, "charas": {}, "tags": {}, "images": {} };
-            var map_tags = {
-                "glink": ["text"],
-                "ptext": ["text"],
-                "mtext": ["text"],
-                "tb_ptext_show": ["text"],
-                "chat_talk": ["text"],
-            };
-
-            var map_cahras = {};
-
-            //翻訳はfirst.ksで実現したからこれは不要になったよ
-            var map_tap_start = {
-                "EN": "Tap to Start",
-                "ZH-HANS": "点击开始",
-                "ZH-HANT": " 點擊開始",
-                "KO": "탭하여 시작",
-                "RU": "Нажмите для старта",
-                "DE": "Tippen zum Starten",
-                "FR": "Appuyez pour commencer",
-                "ES": "oca para comenzar",
-                "PT-BR": "Toque para começar"
-            };
-
-            //非対応の言語の場合は即座に終了させる
-            if (!map_tap_start[target_lang]) {
-
-                TYRANO.kag.layer.showEventLayer();
-                exit();
+        const UI_TEXTS = {
+            "zh-hans": {
+                htmlLang: "zh-CN",
+                pageTitle: "启动器 · NovelGame",
+                languageSection: "界面语言",
+                gameInfoSection: "游戏信息",
+                coverAlt: "封面",
+                displayModeSection: "显示模式（针对移动端设备，桌面端可忽略）",
+                fullscreenLabel: "全屏游玩",
+                fullscreenHint: "提示：进入游戏后可能无法再次切换全屏，如需更改只能重启应用程序（然后您会重新看到这个界面）。",
+                startButton: "确认选择并开始游戏",
+                alwaysButton: "之后都这样",
+                confirmSkip: "您将不会再看到此界面，直接按照目前的设定进入游戏界面。确认要这样做吗？"
+            },
+            "zh-hant": {
+                htmlLang: "zh-Hant",
+                pageTitle: "啟動器 · NovelGame",
+                languageSection: "介面語言",
+                gameInfoSection: "遊戲資訊",
+                coverAlt: "封面",
+                displayModeSection: "顯示模式（針對行動裝置，桌面端可忽略）",
+                fullscreenLabel: "全螢幕遊玩",
+                fullscreenHint: "提示：進入遊戲後可能無法再次切換全螢幕，如需更改只能重新啟動應用程式（屆時您會再次看到此畫面）。",
+                startButton: "確認選擇並開始遊戲",
+                alwaysButton: "之後都這樣",
+                confirmSkip: "您將不會再看到此介面，直接按照目前的設定進入遊戲畫面。確定要這樣做嗎？"
+            },
+            "en": {
+                htmlLang: "en",
+                pageTitle: "Launcher · NovelGame",
+                languageSection: "INTERFACE LANGUAGE",
+                gameInfoSection: "GAME INFO",
+                coverAlt: "Cover",
+                displayModeSection: "DISPLAY MODE (FOR MOBILE DEVICES; DESKTOP CAN IGNORE)",
+                fullscreenLabel: "Play in fullscreen",
+                fullscreenHint: "Tip: You may not be able to toggle fullscreen again once in-game. To change it, restart the app (you will see this screen again).",
+                startButton: "Confirm & Start Game",
+                alwaysButton: "Always Do This",
+                confirmSkip: "You will not see this screen again and will enter the game directly with your current settings. Are you sure?"
+            },
+            "ja": {
+                htmlLang: "ja",
+                pageTitle: "ランチャー · NovelGame",
+                languageSection: "表示言語",
+                gameInfoSection: "ゲーム情報",
+                coverAlt: "カバー",
+                displayModeSection: "表示モード（モバイル端末向け・デスクトップでは無視可）",
+                fullscreenLabel: "フルスクリーンでプレイ",
+                fullscreenHint: "ヒント：ゲーム開始後はフルスクリーンを切り替えられない場合があります。変更するにはアプリを再起動してください（この画面が再度表示されます）。",
+                startButton: "選択を確定してゲームを開始",
+                alwaysButton: "次回からも同様にする",
+                confirmSkip: "今後この画面は表示されず、現在の設定のまま直接ゲーム画面へ進みます。よろしいですか？"
+            },
+            "ko": {
+                htmlLang: "ko",
+                pageTitle: "런처 · NovelGame",
+                languageSection: "인터페이스 언어",
+                gameInfoSection: "게임 정보",
+                coverAlt: "표지",
+                displayModeSection: "화면 모드 (모바일 기기용, 데스크톱은 무시 가능)",
+                fullscreenLabel: "전체 화면으로 플레이",
+                fullscreenHint: "안내: 게임에 진입한 뒤에는 전체 화면을 다시 전환하지 못할 수 있습니다. 변경하려면 앱을 다시 시작하세요(이 화면이 다시 표시됩니다).",
+                startButton: "선택 확인 및 게임 시작",
+                alwaysButton: "다음에도 이렇게 하기",
+                confirmSkip: "앞으로 이 화면이 표시되지 않고 현재 설정으로 바로 게임 화면에 진입합니다. 계속하시겠습니까?"
+            },
+            "ru": {
+                htmlLang: "ru",
+                pageTitle: "Лаунчер · NovelGame",
+                languageSection: "ЯЗЫК ИНТЕРФЕЙСА",
+                gameInfoSection: "ИНФОРМАЦИЯ ОБ ИГРЕ",
+                coverAlt: "Обложка",
+                displayModeSection: "РЕЖИМ ЭКРАНА (ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ; НА ПК МОЖНО ПРОПУСТИТЬ)",
+                fullscreenLabel: "Играть в полноэкранном режиме",
+                fullscreenHint: "Подсказка: после входа в игру переключение полноэкранного режима может быть недоступно. Чтобы изменить, перезапустите приложение (вы снова увидите этот экран).",
+                startButton: "Подтвердить и начать игру",
+                alwaysButton: "Всегда делать так",
+                confirmSkip: "Этот экран больше не появится, и игра будет запускаться сразу с текущими настройками. Вы уверены?"
+            },
+            "de": {
+                htmlLang: "de",
+                pageTitle: "Launcher · NovelGame",
+                languageSection: "OBERFLÄCHENSPRACHE",
+                gameInfoSection: "SPIELINFORMATIONEN",
+                coverAlt: "Cover",
+                displayModeSection: "ANZEIGEMODUS (FÜR MOBILGERÄTE; DESKTOP KANN IGNORIEREN)",
+                fullscreenLabel: "Im Vollbildmodus spielen",
+                fullscreenHint: "Hinweis: Im Spiel lässt sich der Vollbildmodus eventuell nicht mehr umschalten. Zum Ändern die App neu starten (dann erscheint dieser Bildschirm erneut).",
+                startButton: "Auswahl bestätigen & Spiel starten",
+                alwaysButton: "Immer so fortfahren",
+                confirmSkip: "Dieser Bildschirm wird nicht mehr angezeigt und das Spiel startet direkt mit den aktuellen Einstellungen. Sind Sie sicher?"
+            },
+            "fr": {
+                htmlLang: "fr",
+                pageTitle: "Lanceur · NovelGame",
+                languageSection: "LANGUE DE L'INTERFACE",
+                gameInfoSection: "INFOS SUR LE JEU",
+                coverAlt: "Couverture",
+                displayModeSection: "MODE D'AFFICHAGE (POUR APPAREILS MOBILES ; IGNORABLE SUR BUREAU)",
+                fullscreenLabel: "Jouer en plein écran",
+                fullscreenHint: "Astuce : une fois en jeu, vous ne pourrez peut-être plus basculer le plein écran. Pour modifier, redémarrez l'application (vous reverrez cet écran).",
+                startButton: "Confirmer et lancer le jeu",
+                alwaysButton: "Toujours faire ainsi",
+                confirmSkip: "Vous ne verrez plus cet écran et accéderez directement au jeu avec les paramètres actuels. Confirmer ?"
+            },
+            "es": {
+                htmlLang: "es",
+                pageTitle: "Lanzador · NovelGame",
+                languageSection: "IDIOMA DE LA INTERFAZ",
+                gameInfoSection: "INFORMACIÓN DEL JUEGO",
+                coverAlt: "Portada",
+                displayModeSection: "MODO DE PANTALLA (PARA MÓVILES; EN ESCRITORIO PUEDE IGNORARSE)",
+                fullscreenLabel: "Jugar a pantalla completa",
+                fullscreenHint: "Consejo: es posible que no puedas cambiar a pantalla completa una vez dentro del juego. Para cambiarlo, reinicia la aplicación (volverás a ver esta pantalla).",
+                startButton: "Confirmar e iniciar juego",
+                alwaysButton: "Hacer siempre así",
+                confirmSkip: "No volverás a ver esta pantalla y entrarás directamente al juego con la configuración actual. ¿Confirmar?"
+            },
+            "pt-br": {
+                htmlLang: "pt-BR",
+                pageTitle: "Inicializador · NovelGame",
+                languageSection: "IDIOMA DA INTERFACE",
+                gameInfoSection: "INFORMAÇÕES DO JOGO",
+                coverAlt: "Capa",
+                displayModeSection: "MODO DE EXIBIÇÃO (PARA DISPOSITIVOS MÓVEIS; NO DESKTOP PODE IGNORAR)",
+                fullscreenLabel: "Jogar em tela cheia",
+                fullscreenHint: "Dica: talvez não seja possível alternar a tela cheia novamente após entrar no jogo. Para alterar, reinicie o aplicativo (você verá esta tela de novo).",
+                startButton: "Confirmar e iniciar jogo",
+                alwaysButton: "Sempre fazer assim",
+                confirmSkip: "Você não verá esta tela novamente e entrará direto no jogo com as configurações atuais. Tem certeza?"
             }
-
-            /*
-            var str_tap_start = map_tap_start[target_lang];
-            
-            //first.ksのタップしてスタートがあった場合、それぞれの言語に変更する
-            for(let i=0;i<TYRANO.kag.ftag.array_tag.length;i++){
-                
-                let tobj = TYRANO.kag.ftag.array_tag[i];
-                if(tobj.name=="text"){
-                   if(tobj.val=="タップしてスタート"){
-                        TYRANO.kag.ftag.array_tag[i].val=str_tap_start;
-                        TYRANO.kag.ftag.array_tag[i].pm.val=str_tap_start;
-                        break;
-                    } 
-                }
-                
-            } 
-            */
-
-            TYRANO.kag.lang = target_lang;
-
-
-            //タイトルへ戻るの調整
-            TYRANO.kag.backTitle = function () {
-
-                let text = "Back to Title Screen?";
-
-                $.confirm(
-                    text,
-                    function () {
-                        location.reload();
-                    },
-                    function () {
-                        return false;
-                    },
-                );
-
-            };
-
-
-            TYRANO.kag.loadScenario = function (file_name, call_back) {
-
-                var that = TYRANO.kag;
-                that.stat.is_strong_stop = true;
-                that.stat.current_scenario = file_name;
-
-                //同じディレクトリにある、KAG関連のデータを読み込み
-
-                var file_url = "";
-
-                if ($.isHTTP(file_name)) {
-                    file_url = file_name;
-                } else {
-                    file_url = "./data/scenario/" + file_name;
-                }
-
-                if (that.cache_scenario) {
-                    //キャッシュ確認
-                    if (that.cache_scenario[file_url]) {
-                        if (call_back) {
-                            var result_obj = that.cache_scenario[file_url];
-
-                            var tag_obj = result_obj.array_s;
-                            var map_label = result_obj.map_label;
-
-                            //ラベル情報を格納
-                            that.stat.map_label = map_label;
-                            that.stat.is_strong_stop = false;
-                            call_back(tag_obj);
-                        }
-                    } else {
-                        $.loadText(file_url, async function (text_str) {
-                            var result_obj = await that.parser.parseScenario(text_str);
-                            that.cache_scenario[file_url] = result_obj;
-
-                            var tag_obj = result_obj.array_s;
-                            var map_label = result_obj.map_label;
-
-                            //ラベル情報を格納
-                            that.stat.map_label = map_label;
-                            that.stat.is_strong_stop = false;
-
-                            if (call_back) {
-                                call_back(tag_obj);
-                            }
-                        });
-                    }
-
-                } else {
-
-                    $.loadText(file_url, async function (text_str) {
-                        var result_obj = await that.parser.parseScenario(text_str);
-
-                        var tag_obj = result_obj.array_s;
-                        var map_label = result_obj.map_label;
-
-                        //ラベル情報を格納
-                        that.stat.map_label = map_label;
-                        that.stat.is_strong_stop = false;
-
-                        if (call_back) {
-                            call_back(tag_obj);
-                        }
-                    });
-
-
-                }
-
-            }
-
-
-            TYRANO.kag.parser.parseScenario_sub = TYRANO.kag.parser.parseScenario;
-
-            TYRANO.kag.parser.parseScenario = async (text_str) => {
-
-                //翻訳が必要な場合はここでarray_sの中身を解析して翻訳する
-                //TYRANO.kag.convertLang(that.kag.stat.current_scenario, array_s);
-
-                let result = TYRANO.kag.parser.parseScenario_sub(text_str);
-
-                result = trans_text(result);
-
-                return result;
-
-            }
-
-            const trans_text = async (result) => {
-
-                //ここでarray_sを解析して翻訳用のmapをつくる
-                let map_trans = make_map_scene(result.array_s);
-
-                if (
-                    Object.keys(map_trans.scenario).length != 0
-                    || Object.keys(map_trans.chara).length != 0
-                    || Object.keys(map_trans.tag).length != 0
-                    || Object.keys(map_trans.image).length != 0
-                ) {
-
-                    let lang = target_lang;
-
-                    let trans_obj = {};
-
-                    try {
-                        let trans_check = await check_trans(work_id, TYRANO.kag.stat.current_scenario, lang);
-
-                        if (trans_check.data.data.hit == true) {
-                            trans_obj = trans_check.data.data;
-                        } else {
-
-
-                            _j_loading_svg.show();
-
-                            console.log("get_trans payload", {
-                                work_id: work_id,
-                                scenario: TYRANO.kag.stat.current_scenario,
-                                lang: lang,
-                                size: JSON.stringify(map_trans).length,
-                                map_trans: map_trans,
-                            });
-
-                            let trans_result = await get_trans(work_id, TYRANO.kag.stat.current_scenario, lang, map_trans);
-                            trans_obj = trans_result.data.data;
-
-                            if (trans_obj.err_msg) {
-                                alert(trans_obj.err_msg);
-                                return result;
-                            }
-
-                            _j_loading_svg.hide();
-
-
-                        }
-                    } catch (e) {
-                        console.error("translation failed, fallback to original text", e);
-                        _j_loading_svg.hide();
-                        return result;
-                    }
-
-                    //変換後の状態
-                    console.log("trans=========");
-                    console.log(trans_obj);
-
-                    //翻訳したものはなぜか先頭に空白がはいっていることがあるから
-                    for (let key in trans_obj.array_chara) {
-                        trans_obj.array_chara[key] = $.trim(trans_obj.array_chara[key])
-                    }
-
-                    novecole_map_lang["scenes"][TYRANO.kag.stat.current_scenario] = trans_obj.array_scenario;
-                    novecole_map_lang["charas"] = $.extend({}, novecole_map_lang["charas"], trans_obj.array_chara);
-
-                    //イメージの差し替え。全体で使用するからね。
-                    //翻訳が終わったらここに格納する
-                    if (!TYRANO.kag.stat._lang_img) {
-                        TYRANO.kag.stat._lang_img = {};
-                    }
-
-                    let map_new_image = {};
-                    let array_image = trans_obj.array_image;
-
-                    for (const key in array_image) {
-
-                        for (const key2 in map_tmp_image) {
-                            if (key2 === key) {
-                                map_new_image[map_tmp_image[key2]] = array_image[key];
-                                break;
-                            }
-                        }
-
-                    }
-
-                    TYRANO.kag.stat._lang_img = $.extend({}, TYRANO.kag.stat._lang_img, map_new_image);
-
-                    //帰ってきたxmlをjsonになおしてmap_langをつくる    
-                    let array_s = TYRANO.kag.convertLang(TYRANO.kag.stat.current_scenario, result.array_s);
-                    result.array_s = array_s;
-
-                }
-
-                return result;
-
-            }
-
-            const postForm = async (url, formdata) => {
-                const body = formdata.toString();
-                const response = await fetch(url, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
-                        "Accept": "application/json, text/plain, */*",
-                    },
-                    body: body,
-                });
-
-                const response_text = await response.text();
-
-                if (!response.ok) {
-                    console.error("translation request failed", url, response.status, response_text.substring(0, 3000));
-                    throw new Error("HTTP " + response.status + ": " + response_text.substring(0, 3000));
-                }
-
-                return { data: JSON.parse(response_text) };
-            }
-
-            const get_trans = async (work_id, scenario, lang, map_trans) => {
-
-                //そのmapをxmlに変換してサーバーサイドに投げる
-                let trans_obj = {};
-
-                let formdata = new URLSearchParams(); //クエリパラメータ作成用のクラス
-                formdata.append('work_id', work_id);
-                formdata.append('scenario', scenario);
-                formdata.append('lang', lang);
-                formdata.append('map_trans', JSON.stringify(map_trans));
-
-                return await postForm("https://novelgame.jp/trans/api_get_trans", formdata);
-
-            }
-
-            let map_cache_trans = {};
-
-            const check_trans = async (work_id, scenario, lang) => {
-
-                const key = work_id + "_" + scenario + "_" + lang;
-                if (map_cache_trans[key]) {
-                    return map_cache_trans[key];
-                }
-
-                //そのmapをxmlに変換してサーバーサイドに投げる
-                let trans_obj = {};
-
-                let formdata = new URLSearchParams(); //クエリパラメータ作成用のクラス
-                formdata.append('work_id', work_id);
-                formdata.append('scenario', scenario);
-                formdata.append('lang', lang);
-
-                const result = await postForm("https://novelgame.jp/trans/api_check_trans", formdata);
-
-                map_cache_trans[key] = result;
-
-                return result;
-
-            }
-
-            function isHanEisu(str) {
-                str = (str == null) ? "" : str;
-                if (str.match(/^[A-Za-z0-9]*$/)) {
-                    return true;
-                } else {
-                    return false;
-                }
-            }
-
-
-            function make_map_scene(array_s) {
-
-                const selected_scene = TYRANO.kag.stat.current_scenario;
-
-                map_trans["scenes"][selected_scene] = { "scenario": {}, "tag": {}, "chara": {}, "image": {} };
-
-                let is_script = false;
-
-                for (let i = 0; i < array_s.length; i++) {
-
-                    const tobj = array_s[i];
-
-                    if (tobj.name === "iscript") {
-                        is_script = true;
-                    } else if (tobj.name === "endscript") {
-                        is_script = false;
-                    } else if (tobj.name === "chara_new") {
-
-                        map_tmp_chara[tobj.pm.name] = tobj.pm;
-
-                        //翻訳対象にする
-                        if (tobj.pm.name.substr(0, 1) != "&" && tobj.pm.name.indexOf("?") == -1 && tobj.pm.name.indexOf("？") == -1) { //?が含まれてたら翻訳対象外でいいよ。
-                            if (tobj.pm.jname) {
-                                map_trans["scenes"][selected_scene]["chara"][tobj.pm.jname] = "";
-                            }
-                        }
-
-
-                    } else if (tobj.name === "chara_ptext") {
-
-                        if (tobj.pm.name != "") {
-
-                            //chara_newしてある場合
-                            if (map_tmp_chara[tobj.pm.name] && map_tmp_chara[tobj.pm.name].jname != "") {
-                                if (map_tmp_chara[tobj.pm.name].jname && map_tmp_chara[tobj.pm.name].jname.substr(0, 1) != "&" && map_tmp_chara[tobj.pm.name].jname.indexOf("?") == -1 && map_tmp_chara[tobj.pm.name].jname.indexOf("？") == -1) {
-                                    if (!isHanEisu(map_tmp_chara[tobj.pm.name].jname)) {
-                                        map_trans["scenes"][selected_scene]["chara"][map_tmp_chara[tobj.pm.name].jname] = "";
-                                    }
-                                }
-                            } else {
-
-                                if (tobj.pm.name.substr(0, 1) != "&" && tobj.pm.name.indexOf("?") == -1 && tobj.pm.name.indexOf("？") == -1) { //?が含まれてたら翻訳対象外でいいよ。
-                                    if (!isHanEisu(tobj.pm.name)) {
-                                        map_trans["scenes"][selected_scene]["chara"][tobj.pm.name] = "";
-                                    }
-                                }
-                            }
-
-                        }
-
-                    } else if (tobj.name === "add_lang_img") {
-
-                        if (tobj.pm.filename && tobj.pm.text) {
-
-                            map_tmp_image[tobj.pm.text] = tobj.pm.filename;
-                            map_trans["scenes"][selected_scene]["image"][tobj.pm.text] = "";
-
-                        }
-
-                    } else if (tobj.name === "button") {
-
-                        //ボタンで以下の要素なら標準ポップアップ追加
-                        if (selected_scene.toLowerCase().indexOf("title") != -1) {
-
-                            let button_str = "";
-                            let image_path = "";
-
-                            if (tobj.pm.target && tobj.pm.target.toLowerCase().indexOf("start") != -1) {
-
-                                button_str = "ゲームスタート";
-
-                            } else if (tobj.pm.target && tobj.pm.target.toLowerCase().indexOf("load") != -1) {
-
-                                button_str = "ゲームロード";
-
-                            } else if (tobj.pm.role && tobj.pm.role == "load") {
-
-                                button_str = "ゲームロード";
-
-                            } else if (tobj.pm.target && tobj.pm.target.toLowerCase().indexOf("config") != -1) {
-
-                                button_str = "コンフィグ";
-
-                            } else if (tobj.pm.storage && tobj.pm.storage === "config.ks") {
-
-                                button_str = "コンフィグ";
-
-                            }
-
-                            if (button_str != "") {
-                                if (!map_tmp_image[button_str]) {
-                                    map_tmp_image[button_str] = tobj.pm.graphic;
-                                    map_trans["scenes"][selected_scene]["image"][button_str] = "";
-                                }
-                            }
-
-                        }
-
-
-                    } else if (tobj.name === "text") {
-
-                        if (!is_script) {
-
-                            map_trans["scenes"][selected_scene]["scenario"][tobj.pm.val] = "";
-
-                        }
-
-                    } else {
-
-                        //タグとパラメータをすべて舐める
-                        //map_tags
-                        if (map_tags[tobj.name]) {
-
-                            let _pm = tobj.pm;
-                            for (let i = 0; i < map_tags[tobj.name].length; i++) {
-
-                                let pm_name = map_tags[tobj.name][i];
-                                if (_pm[pm_name]) {
-
-                                    if (_pm[pm_name].length != 0 && _pm[pm_name].substr(0, 1) != "&" && _pm[pm_name].substr(0, 1) != "%") {
-
-                                        if (!map_trans["scenes"][selected_scene]["tag"][tobj.name]) {
-                                            map_trans["scenes"][selected_scene]["tag"][tobj.name] = {};
-                                        }
-
-                                        if (!map_trans["scenes"][selected_scene]["tag"][tobj.name][pm_name]) {
-                                            map_trans["scenes"][selected_scene]["tag"][tobj.name][pm_name] = {};
-                                        }
-
-                                        map_trans["scenes"][selected_scene]["tag"][tobj.name][pm_name][_pm[pm_name]] = "";
-
-                                    }
-
-                                }
-
-                            }
-
-                        }
-
-                    }
-
-                }
-
-                return map_trans["scenes"][selected_scene];
-
-            }
-
-
-            TYRANO.kag.convertLang = (scenario, array_s) => {
-
-                if (!novecole_map_lang["scenes"][scenario]) {
-                    return array_s;
-                }
-
-                let map_trans = novecole_map_lang["scenes"][scenario];
-                let map_charas = novecole_map_lang["charas"];
-
-                let is_script = false;
-
-                for (let i = 0; i < array_s.length; i++) {
-
-                    const tobj = array_s[i];
-
-                    if (tobj.name === "iscript") {
-                        is_script = true;
-                    } else if (tobj.name === "endscript") {
-                        is_script = false;
-                    } else if (tobj.name === "ruby") {
-                        //rubyは無効化しよう
-                        tobj.pm.text = "　";
-                    } else if (tobj.name === "text") {
-
-                        if (!is_script) {
-
-                            let trans_text = "";
-
-                            if (map_trans["scenario"][tobj.pm.val]) {
-                                trans_text = map_trans["scenario"][tobj.pm.val];
-                                tobj.pm.val = trans_text;
-                                array_s[i] = tobj;
-                            }
-
-                        }
-
-                    } else if (tobj.name === "chara_new") {
-
-                        if (!TYRANO.kag.stat.charas[tobj["pm"]["name"]]) {
-                            TYRANO.kag.stat.charas[tobj["pm"]["name"]] = tobj["pm"];
-                        }
-
-                        if (tobj["pm"]["jname"]) {
-                            if (map_charas[tobj["pm"]["jname"]]) {
-                                tobj["pm"]["jname"] = map_charas[tobj["pm"]["jname"]];
-                            }
-                        }
-
-                        array_s[i] = tobj;
-
-                    } else if (tobj.name === "chara_ptext") {
-
-                        if (map_charas && tobj["pm"]["name"] != "") {
-
-                            /*
-                            console.log("gggggggg");
-                            console.log(map_charas);
-                            console.log(TYRANO.kag.stat.charas);
-                            */
-
-                            //キャラ名指定の場合はこうなる
-                            if (TYRANO.kag.stat.charas[tobj["pm"]["name"]] && map_charas[TYRANO.kag.stat.charas[tobj["pm"]["name"]].jname]) {
-
-                                TYRANO.kag.stat.charas[tobj["pm"]["name"]].jname = map_charas[TYRANO.kag.stat.charas[tobj["pm"]["name"]].jname];
-
-                            } else {
-
-                                if (TYRANO.kag.stat.charas[tobj["pm"]["name"]]) {
-
-                                    //キャラクター登録済みでjnameが設定されていない場合。nameに日本語を使ってるケースとか
-                                    //ここはそのままでいいのでは？
-
-                                } else if (map_charas[tobj["pm"]["name"]]) {
-                                    tobj["pm"]["name"] = map_charas[tobj["pm"]["name"]];
-                                }
-                            }
-
-                            array_s[i] = tobj;
-                        }
-
-                    } else {
-
-                        if (map_trans["tag"] && map_trans["tag"][tobj.name]) {
-
-                            //翻訳対象のタグだった場合
-                            let pm = tobj["pm"];
-                            for (let key in pm) {
-
-                                if (map_trans["tag"][tobj.name][key]) {
-                                    if (map_trans["tag"][tobj.name][key][pm[key]]) {
-                                        array_s[i]["pm"][key] = map_trans["tag"][tobj.name][key][pm[key]];
-                                    }
-                                }
-
-                            }
-                        }
-
-                    }
-
-                }
-
-                return array_s;
-
-            };
-
-
-            //first.ks の初期化
-
-            (async () => {
-
-                let tmp_result = { array_s: TYRANO.kag.ftag.array_tag };
-                tmp_result = await trans_text(tmp_result);
-                TYRANO.kag.ftag.array_tag = tmp_result.array_s;
-
-                TYRANO.kag.layer.showEventLayer();
-
-            })();
-
-            //インターバルを実行して画像を監視する
-            setInterval(() => {
-
-                if (TYRANO.kag.stat._lang_img) {
-
-                    //console.log(TYRANO.kag.stat._lang_img);
-                    //ゲーム画像内のimgタグを全部もってくる
-                    $(".tyrano_base").find("img").each((index, img) => {
-
-                        let j_img = $(img);
-                        for (const key in TYRANO.kag.stat._lang_img) {
-                            if (j_img.attr("src").indexOf(key) != -1) {
-                                if (!j_img.attr("data-tippy-content")) {
-                                    j_img.attr("data-tippy-content", TYRANO.kag.stat._lang_img[key]);
-                                    let obj = tippy(j_img.get(0), {
-                                        //followCursor: true,
-                                        //delay:0,
-                                        //animation:"shift-away-extreme",
-                                    });
-
-                                    //if($.userenv()!="pc"){
-                                    obj.show();
-                                    //}
-
-                                    break;
-                                } else {
-
-                                }
-                            }
-                        }
-
-                    });
-
-                }
-
-
-            }, 1000);
-
-            //文字サイズの調整用
-            setInterval(() => {
-
-                const j_outer_message = TYRANO.kag.getMessageOuterLayer();
-                const j_inner_message = TYRANO.kag.getMessageInnerLayer();
-
-                let game_height = parseInt(TYRANO.kag.config.scHeight);
-                let game_width = parseInt(TYRANO.kag.config.scWidth);
-
-                let inner_height = parseInt(j_inner_message.css("height"));
-                let inner_width = parseInt(j_inner_message.css("width"));
-
-                let inner_top = parseInt(j_inner_message.css("top"));
-                let inner_left = parseInt(j_inner_message.css("left"));
-                let inner_margin_top = parseInt(j_inner_message.css("padding-top"));
-                let inner_margin_left = parseInt(j_inner_message.css("padding-left"));
-
-                //日本語以外のときは縦書き廃止
-                //if(target_lang=="EN"){
-                TYRANO.kag.stat.vertical = "false";
-                if (j_inner_message.find("p").hasClass("vertical_text")) {
-                    j_inner_message.find("p").removeClass("vertical_text");
-                }
-                //}
-
-
-                let sum_inner = inner_height + inner_top + inner_margin_top;
-                let sum_inner_width = inner_width + inner_left + inner_margin_left;
-
-
-                if (game_height < sum_inner) {
-
-                    let a = game_height - inner_top - inner_margin_top;
-                    j_inner_message.css("height", a);
-
-                    let b = game_height - parseInt(j_outer_message.css("top"));
-                    j_outer_message.css("height", b);
-
-                }
-
-                //console.log(game_width);
-
-                if (game_width < sum_inner_width) {
-
-                    let a = sum_inner_width - game_width;
-                    let b = inner_width - a;
-
-                    //let c = game_width - c + inner_left;
-                    j_inner_message.css("width", b);
-
-                    let f = game_width - parseInt(j_outer_message.css("left"));
-                    j_outer_message.css("width", f);
-
-
-                }
-
-
-
-                // 縦書きかどうか
-                const is_vertical = TYRANO.kag.stat.vertical == "true";
-
-                if (is_vertical) return;
-
-                // 縦書きならwidthを、横書きならheightを文章がはみ出ているかどうかの判定に用いる
-                const target_property = is_vertical ? "width" : "height";
-
-                // インナーサイズがアウターサイズの8割を超えているようならもう満杯。自動で改ページしてやる
-                var limit_height = parseInt(j_outer_message.css(target_property)) - parseInt(j_inner_message.css("padding-top"));
-                var current_height = parseInt(j_inner_message.find("p").css(target_property));
-
-                console.log("limit:" + limit_height + ";current:" + current_height);
-
-                if (current_height > limit_height) {
-
-                    let cnt = 0;
-                    while (current_height > limit_height) {
-                        cnt++;
-
-                        let font_size = parseInt(j_inner_message.find(".current_span").css("font-size"));
-
-                        font_size = font_size - 0.5;
-
-                        j_inner_message.find("span").css("font-size", font_size);
-
-                        limit_height = parseInt(j_outer_message.css(target_property)) * 0.8 - parseInt(j_inner_message.css("padding-top"));
-                        current_height = parseInt(j_inner_message.find("p").css(target_property));
-
-                        //console.log("OVER!!!!!!!!!!");
-                        //console.log("limit:"+limit_height+";current:"+current_height);
-
-                        if (font_size < 3 || cnt > 100) {
-                            break;
-                        }
-
-                    }
-                }
-
-                //キャラクターチェック
-                /*
-                $(".tyrano_base").find(".tyrano_chara").each((index,obj)=>{
-                        
-                    let j_chara = $(obj);
-                    //クラス名で日本語名がついてるかどうか。hasClass
-                    //hasClassがあって、なおかつ英語のキャラクター名がついているかどうか。ついていない場合は
-                            
-                });
-                */
-
-
-            }, 500);
-
         };
 
-        (function () {
-            const originalInitGame = tyrano.plugin.kag.init_game;
+        const STORAGE_KEY = "novelgame_launcher_settings";
+        const VALID_LANGS = new Set(LANGUAGES.map(([code]) => code));
 
-            tyrano.plugin.kag.init_game = function () {
-                const kag = this;
-                const originalLoadScenario = kag.loadScenario;
-                let novecoleInitialized = false;
+        const GAME = {};
 
-                kag.loadScenario = function (file_name, call_back) {
-                    return originalLoadScenario.call(kag, file_name, function (array_tag) {
-                        if (call_back) {
-                            call_back(array_tag);
-                        }
+        function mapLocaleTagToLang(tag) {
+            if (!tag || typeof tag !== "string") return null;
+            const normalized = tag.trim().toLowerCase().replace(/_/g, "-");
+            if (!normalized) return null;
 
-                        if (!novecoleInitialized) {
-                            novecoleInitialized = true;
-                            window.initNovecole();
-                        }
-                    });
-                };
+            if (VALID_LANGS.has(normalized)) return normalized;
 
-                return originalInitGame.apply(kag, arguments);
-            };
-        })();
+            if (normalized.startsWith("zh")) {
+                if (
+                    normalized.includes("hant") ||
+                    normalized.endsWith("-tw") ||
+                    normalized.endsWith("-hk") ||
+                    normalized.endsWith("-mo")
+                ) {
+                    return VALID_LANGS.has("zh-hant") ? "zh-hant" : "zh-hans";
+                }
+                return VALID_LANGS.has("zh-hans") ? "zh-hans" : "zh-hant";
+            }
+
+            if (normalized.startsWith("pt")) {
+                return VALID_LANGS.has("pt-br") ? "pt-br" : "en";
+            }
+
+            const primary = normalized.split("-")[0];
+            return VALID_LANGS.has(primary) ? primary : null;
+        }
+
+        function detectBrowserLanguage() {
+            const candidates = [
+                ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+                navigator.language
+            ];
+
+            for (const tag of candidates) {
+                const matched = mapLocaleTagToLang(tag);
+                if (matched) return matched;
+            }
+
+            return VALID_LANGS.has("en") ? "en" : LANGUAGES[0][0];
+        }
+
+        function getUiText(lang) {
+            return UI_TEXTS[lang] || UI_TEXTS["zh-hans"] || UI_TEXTS["en"];
+        }
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === "object" ? parsed : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveSettings(partial) {
+            try {
+                const current = loadSettings();
+                const next = { ...current, ...partial };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+            } catch {
+                // 忽略存储配额或权限受限异常
+            }
+        }
+
+        async function launchGame(lang, isFullscreen) {
+            const params = new URLSearchParams({
+                lang: lang.toUpperCase(),
+                work_id: parseInt((await window.__TAURI__.app.getIdentifier()).match(/[0-9]+$/)),
+                "fullscreen": isFullscreen ? "yes" : "no"
+            });
+            location.replace(`./game.html?${params}`);
+        }
+
+        const savedSettings = loadSettings();
+        const hasSavedLang = VALID_LANGS.has(savedSettings.lang);
+        let selectedLang = hasSavedLang ? savedSettings.lang : detectBrowserLanguage();
+        const initialFullscreen = typeof savedSettings.fullscreen === "boolean" ? savedSettings.fullscreen : false;
+
+        if (savedSettings.skipLauncher === true) {
+            launchGame(selectedLang, initialFullscreen);
+        }
+
+        const fullscreenCheckbox = document.getElementById("fullscreen");
+        fullscreenCheckbox.checked = initialFullscreen;
+        fullscreenCheckbox.addEventListener("change", () => {
+            saveSettings({ fullscreen: fullscreenCheckbox.checked });
+        });
+
+        const cover = document.getElementById("game-cover");
+        cover.src = GAME.cover;
+        cover.hidden = false;
+        cover.addEventListener("error", () => { cover.hidden = true; });
+        document.getElementById("game-author").textContent = GAME.author;
+
+        const startButton = document.getElementById("start");
+        const alwaysButton = document.getElementById("always-this-way");
+
+        function applyUiLanguage(lang) {
+            const ui = getUiText(lang);
+            document.documentElement.lang = ui.htmlLang;
+            document.getElementById("page-title").textContent = ui.pageTitle;
+            document.getElementById("label-language").textContent = ui.languageSection;
+            document.getElementById("label-game-info").textContent = ui.gameInfoSection;
+            cover.alt = ui.coverAlt;
+            document.getElementById("label-display-mode").textContent = ui.displayModeSection;
+            document.getElementById("label-fullscreen").textContent = ui.fullscreenLabel;
+            document.getElementById("fullscreen-hint").textContent = ui.fullscreenHint;
+            startButton.textContent = ui.startButton;
+            alwaysButton.textContent = ui.alwaysButton;
+        }
+
+        function selectLanguage(lang, persist = true) {
+            if (!VALID_LANGS.has(lang)) return;
+            selectedLang = lang;
+            document.querySelectorAll(".lang").forEach((button) => {
+                button.classList.toggle("active", button.dataset.lang === lang);
+            });
+            applyUiLanguage(lang);
+            document.getElementById("game-title").textContent = GAME.titles?.[lang] ?? "";
+            document.getElementById("game-intro").textContent = GAME.intros?.[lang] ?? "";
+            if (persist) {
+                saveSettings({ lang });
+            }
+        }
+
+        const list = document.getElementById("language-list");
+        LANGUAGES.forEach(([code, label]) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "lang";
+            button.dataset.lang = code;
+            button.textContent = label;
+            button.addEventListener("click", () => selectLanguage(code, true));
+            list.appendChild(button);
+        });
+        selectLanguage(selectedLang, false);
+
+        function setButtonsDisabled(disabled) {
+            startButton.disabled = disabled;
+            alwaysButton.disabled = disabled;
+        }
+
+        startButton.addEventListener("click", async () => {
+            setButtonsDisabled(true);
+            const isFullscreen = fullscreenCheckbox.checked;
+            saveSettings({ lang: selectedLang, fullscreen: isFullscreen });
+            await launchGame(selectedLang, isFullscreen);
+        });
+
+        alwaysButton.addEventListener("click", async () => {
+            const ui = getUiText(selectedLang);
+            const confirmed = window.confirm(ui.confirmSkip);
+            if (!confirmed) return;
+
+            setButtonsDisabled(true);
+            const isFullscreen = fullscreenCheckbox.checked;
+            saveSettings({
+                lang: selectedLang,
+                fullscreen: isFullscreen,
+                skipLauncher: true
+            });
+            await launchGame(selectedLang, isFullscreen);
+        });
     </script>
-</head>
-
-<body onselectstart="return false" onContextmenu="return false" ontouchmove="event.preventDefault()">
-    <div id="tyrano_base" class="tyrano_base" style="overflow: hidden" unselectable="on" ondragstart="return false">
-    </div>
-    <div id="vchat_base" class="vchat_base" style="overflow: hidden" unselectable="on" ondragstart="return false"></div>
-
-    <!--  First シナリオファイルに外部ファイルを利用したい場合は、こちらにシナリオファイルのURLを指定できます-->
-    <!--
-        <input type="hidden" id="first_scenario_file" value="http://test.com/tyrano/data/scenario/first.ks">
-        -->
-
-    <!-- コンフィグ調整をindex.htmlでもできる -->
-    <!--
-        <input type="hidden" tyrano="config" key="vchat" value="true" />
-        <input type="hidden" tyrano="config" key="vchatMenuVisible" value="true" />
-        -->
-
-    <!-- モーダル用 -->
-    <div class="remodal-bg"></div>
-    <div class="remodal" data-remodal-id="modal"
-        data-remodal-options="hashTracking:false,closeOnEscape:false,closeOnOutsideClick:false">
-        <h1 class="remodal_title"></h1>
-        <p class="remodal_txt"></p>
-        <br />
-        <button data-remodal-action="cancel" id="remodal-cancel" class="remodal-cancel">CANCEL</button>
-        <button data-remodal-action="confirm" id="remodal-confirm" class="remodal-confirm">YES</button>
-    </div>
 </body>
-
 </html>
