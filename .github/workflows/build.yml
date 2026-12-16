@@ -151,13 +151,19 @@ jobs:
           const fs = require("fs");
           const p = "src-tauri/gen/android/app/build.gradle.kts";
           let s = fs.readFileSync(p, "utf8");
+          if (!s.includes("import java.util.Properties")) {
+            s = "import java.util.Properties\n" + s;
+          }
+          if (!s.includes("import java.io.FileInputStream")) {
+            s = "import java.io.FileInputStream\n" + s;
+          }
           if (!s.includes("signingConfigs {")) {
             s = s.replace("android {", `android {
               signingConfigs {
                   create("release") {
                       val keystorePropertiesFile = rootProject.file("keystore.properties")
-                      val keystoreProperties = java.util.Properties()
-                      keystoreProperties.load(java.io.FileInputStream(keystorePropertiesFile))
+                      val keystoreProperties = Properties()
+                      keystoreProperties.load(FileInputStream(keystorePropertiesFile))
                       keyAlias = keystoreProperties["keyAlias"] as String
                       keyPassword = keystoreProperties["keyPassword"] as String
                       storeFile = file(keystoreProperties["storeFile"] as String)
