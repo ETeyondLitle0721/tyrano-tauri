@@ -1,0 +1,155 @@
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      game_id:
+        description: "游戏 ID（novelgame.jp）"
+        required: true
+        type: string
+      game_name:
+        description: "Release 名称"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/build.js metadata ${{ inputs.game_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metadata
+          path: game-metadata.json
+
+  prepare:
+    needs: metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: metadata
+      - run: node scripts/build.js prepare ${{ inputs.game_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepared-src
+          path: src/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepared-tauri
+          path: |
+            src-tauri/tauri.conf.json
+            src-tauri/icons/
+
+  build-windows:
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared-src
+          path: src/
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared-tauri
+          path: src-tauri/
+      - run: node scripts/build.js build ${{ inputs.game_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-windows
+          path: src-tauri/target/release/bundle/
+          if-no-files-found: error
+
+  build-android:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;26.3.11579264"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared-src
+          path: src/
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared-tauri
+          path: src-tauri/
+      - name: Init Android project
+        run: npx tauri android init
+      - name: Build Android debug
+        run: npx tauri android build --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-android
+          path: src-tauri/gen/android/app/build/outputs/apk/
+          if-no-files-found: error
+
+  release:
+    needs: [build-windows, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bundle-windows
+          path: dist/windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: bundle-android
+          path: dist/android
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.game_id }}
+          name: ${{ inputs.game_name }}
+          files: |
+            dist/windows/**/*
+            dist/android/**/*
+          fail_on_unmatched_files: true
