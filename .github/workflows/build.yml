@@ -112,7 +112,7 @@ jobs:
         with:
           packages: platform-tools
       - name: Install Android SDK components
-        run: yes | sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;26.3.11579264"
+        run: yes | sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;26.3.11579264"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
@@ -126,9 +126,51 @@ jobs:
           name: prepared-tauri
           path: src-tauri/
       - name: Init Android project
-        run: npx tauri android init
-      - name: Build Android debug
-        run: npx tauri android build --debug
+        run: npx tauri android init --ci
+
+      - name: Restore signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > src-tauri/gen/android/release.jks
+          cat > src-tauri/gen/android/keystore.properties <<EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=$GITHUB_WORKSPACE/src-tauri/gen/android/release.jks
+          EOF
+          node <<'NODE'
+          const fs = require("fs");
+          const p = "src-tauri/gen/android/app/build.gradle.kts";
+          let s = fs.readFileSync(p, "utf8");
+          if (!s.includes("signingConfigs {")) {
+            s = s.replace("android {", `android {
+              signingConfigs {
+                  create("release") {
+                      val keystorePropertiesFile = rootProject.file("keystore.properties")
+                      val keystoreProperties = java.util.Properties()
+                      keystoreProperties.load(java.io.FileInputStream(keystorePropertiesFile))
+                      keyAlias = keystoreProperties["keyAlias"] as String
+                      keyPassword = keystoreProperties["keyPassword"] as String
+                      storeFile = file(keystoreProperties["storeFile"] as String)
+                      storePassword = keystoreProperties["storePassword"] as String
+                  }
+              }`);
+          }
+          s = s.replace(/getByName\("release"\) \{/, m => m + '\n        signingConfig = signingConfigs.getByName("release")');
+          fs.writeFileSync(p, s);
+          NODE
+
+      - name: Build Android release (split per ABI)
+        run: npx tauri android build --apk --split-per-abi
+
+      - name: Clean signing files
+        if: always()
+        run: rm -f src-tauri/gen/android/release.jks src-tauri/gen/android/keystore.properties
+
       - uses: actions/upload-artifact@v4
         with:
           name: bundle-android
