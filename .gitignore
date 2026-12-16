@@ -23,14 +23,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
-icons/
-!src/
-src/*
-!src/data/
-src/data/*
-!src/data/system/
-src/data/system/*
-!src/data/system/Config.tjs
-!src/index.html
-!src/trans
