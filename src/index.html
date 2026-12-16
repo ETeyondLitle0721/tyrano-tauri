@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,7 +16,9 @@
             --accent-soft: rgba(224, 160, 160, 0.14);
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -41,7 +44,9 @@
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
         }
 
-        header { margin-bottom: 20px; }
+        header {
+            margin-bottom: 20px;
+        }
 
         header h1 {
             margin: 0 0 4px;
@@ -56,7 +61,9 @@
             font-size: 12px;
         }
 
-        .section { margin-top: 18px; }
+        .section {
+            margin-top: 18px;
+        }
 
         .section-title {
             margin: 0 0 10px;
@@ -83,7 +90,10 @@
             transition: color .15s, border-color .15s, background .15s;
         }
 
-        .lang:hover { color: var(--text); border-color: var(--accent); }
+        .lang:hover {
+            color: var(--text);
+            border-color: var(--accent);
+        }
 
         .lang.active {
             color: var(--accent);
@@ -109,7 +119,10 @@
             background: linear-gradient(160deg, #3a3040, #1a1c26);
         }
 
-        .game-info { flex: 1; min-width: 0; }
+        .game-info {
+            flex: 1;
+            min-width: 0;
+        }
 
         .game-title {
             margin: 2px 0 2px;
@@ -195,18 +208,25 @@
             background: var(--accent-soft);
         }
 
-        .start:hover { filter: brightness(1.08); }
+        .start:hover {
+            filter: brightness(1.08);
+        }
+
         .start:disabled,
-        .always-this-way:disabled { opacity: .5; cursor: default; filter: none; }
+        .always-this-way:disabled {
+            opacity: .5;
+            cursor: default;
+            filter: none;
+        }
     </style>
 </head>
+
 <body>
     <main class="launcher">
         <section class="section">
             <h2 class="section-title" id="label-language">界面语言</h2>
             <div class="language-list" id="language-list"></div>
         </section>
-
         <section class="section">
             <h2 class="section-title" id="label-game-info">游戏信息</h2>
             <div class="game">
@@ -218,7 +238,6 @@
                 </div>
             </div>
         </section>
-
         <section class="section">
             <h2 class="section-title" id="label-display-mode">显示模式（针对移动端设备，桌面端可忽略）</h2>
             <label class="fullscreen-row">
@@ -227,7 +246,6 @@
             </label>
             <p class="hint" id="fullscreen-hint">提示：进入游戏后可能无法再次切换全屏，如需更改只能重启应用程序（然后您会重新看到这个界面）。</p>
         </section>
-
         <div class="actions">
             <button class="start" id="start">确认选择并开始游戏</button>
             <button type="button" class="always-this-way" id="always-this-way">之后都这样</button>
@@ -253,6 +271,8 @@
                 htmlLang: "zh-CN",
                 pageTitle: "启动器 · NovelGame",
                 languageSection: "界面语言",
+                currentLanguageSection: "当前界面语言",
+                noAutoTransAlert: "检测到当前环境无法访问外部翻译服务，不支持自动翻译。",
                 gameInfoSection: "游戏信息",
                 coverAlt: "封面",
                 displayModeSection: "显示模式（针对移动端设备，桌面端可忽略）",
@@ -266,6 +286,8 @@
                 htmlLang: "zh-Hant",
                 pageTitle: "啟動器 · NovelGame",
                 languageSection: "介面語言",
+                currentLanguageSection: "目前介面語言",
+                noAutoTransAlert: "偵測到目前環境無法存取外部翻譯服務，不支援自動翻譯。",
                 gameInfoSection: "遊戲資訊",
                 coverAlt: "封面",
                 displayModeSection: "顯示模式（針對行動裝置，桌面端可忽略）",
@@ -279,6 +301,8 @@
                 htmlLang: "en",
                 pageTitle: "Launcher · NovelGame",
                 languageSection: "INTERFACE LANGUAGE",
+                currentLanguageSection: "CURRENT INTERFACE LANGUAGE",
+                noAutoTransAlert: "Unable to reach external translation service in the current environment; automatic translation is not supported.",
                 gameInfoSection: "GAME INFO",
                 coverAlt: "Cover",
                 displayModeSection: "DISPLAY MODE (FOR MOBILE DEVICES; DESKTOP CAN IGNORE)",
@@ -292,6 +316,8 @@
                 htmlLang: "ja",
                 pageTitle: "ランチャー · NovelGame",
                 languageSection: "表示言語",
+                currentLanguageSection: "現在の表示言語",
+                noAutoTransAlert: "現在の環境では外部翻訳サービスにアクセスできないため、自動翻訳はサポートされていません。",
                 gameInfoSection: "ゲーム情報",
                 coverAlt: "カバー",
                 displayModeSection: "表示モード（モバイル端末向け・デスクトップでは無視可）",
@@ -305,6 +331,8 @@
                 htmlLang: "ko",
                 pageTitle: "런처 · NovelGame",
                 languageSection: "인터페이스 언어",
+                currentLanguageSection: "현재 인터페이스 언어",
+                noAutoTransAlert: "현재 환경에서 외부 번역 서비스에 접근할 수 없어 자동 번역이 지원되지 않습니다.",
                 gameInfoSection: "게임 정보",
                 coverAlt: "표지",
                 displayModeSection: "화면 모드 (모바일 기기용, 데스크톱은 무시 가능)",
@@ -318,6 +346,8 @@
                 htmlLang: "ru",
                 pageTitle: "Лаунчер · NovelGame",
                 languageSection: "ЯЗЫК ИНТЕРФЕЙСА",
+                currentLanguageSection: "ТЕКУЩИЙ ЯЗЫК ИНТЕРФЕЙСА",
+                noAutoTransAlert: "В текущем окружении недоступен внешний сервис перевода; автоперевод не поддерживается.",
                 gameInfoSection: "ИНФОРМАЦИЯ ОБ ИГРЕ",
                 coverAlt: "Обложка",
                 displayModeSection: "РЕЖИМ ЭКРАНА (ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ; НА ПК МОЖНО ПРОПУСТИТЬ)",
@@ -331,6 +361,8 @@
                 htmlLang: "de",
                 pageTitle: "Launcher · NovelGame",
                 languageSection: "OBERFLÄCHENSPRACHE",
+                currentLanguageSection: "AKTUELLE OBERFLÄCHENSPRACHE",
+                noAutoTransAlert: "In der aktuellen Umgebung ist kein Zugriff auf den externen Übersetzungsdienst möglich; automatische Übersetzung wird nicht unterstützt.",
                 gameInfoSection: "SPIELINFORMATIONEN",
                 coverAlt: "Cover",
                 displayModeSection: "ANZEIGEMODUS (FÜR MOBILGERÄTE; DESKTOP KANN IGNORIEREN)",
@@ -344,6 +376,8 @@
                 htmlLang: "fr",
                 pageTitle: "Lanceur · NovelGame",
                 languageSection: "LANGUE DE L'INTERFACE",
+                currentLanguageSection: "LANGUE ACTUELLE DE L'INTERFACE",
+                noAutoTransAlert: "Impossible d'accéder au service de traduction externe dans l'environnement actuel ; la traduction automatique n'est pas prise en charge.",
                 gameInfoSection: "INFOS SUR LE JEU",
                 coverAlt: "Couverture",
                 displayModeSection: "MODE D'AFFICHAGE (POUR APPAREILS MOBILES ; IGNORABLE SUR BUREAU)",
@@ -357,6 +391,8 @@
                 htmlLang: "es",
                 pageTitle: "Lanzador · NovelGame",
                 languageSection: "IDIOMA DE LA INTERFAZ",
+                currentLanguageSection: "IDIOMA ACTUAL DE LA INTERFAZ",
+                noAutoTransAlert: "No se puede acceder al servicio de traducción externo en el entorno actual; la traducción automática no es compatible.",
                 gameInfoSection: "INFORMACIÓN DEL JUEGO",
                 coverAlt: "Portada",
                 displayModeSection: "MODO DE PANTALLA (PARA MÓVILES; EN ESCRITORIO PUEDE IGNORARSE)",
@@ -370,6 +406,8 @@
                 htmlLang: "pt-BR",
                 pageTitle: "Inicializador · NovelGame",
                 languageSection: "IDIOMA DA INTERFACE",
+                currentLanguageSection: "IDIOMA ATUAL DA INTERFACE",
+                noAutoTransAlert: "Não foi possível acessar o serviço de tradução externo no ambiente atual; a tradução automática não é suportada.",
                 gameInfoSection: "INFORMAÇÕES DO JOGO",
                 coverAlt: "Capa",
                 displayModeSection: "MODO DE EXIBIÇÃO (PARA DISPOSITIVOS MÓVEIS; NO DESKTOP PODE IGNORAR)",
@@ -383,16 +421,24 @@
 
         const STORAGE_KEY = "novelgame_launcher_settings";
         const VALID_LANGS = new Set(LANGUAGES.map(([code]) => code));
-
         const GAME = {};
+
+        const TRANS_TEST_URL = "https://novelgame.jp/trans/api_get_tran";
+        const TRANS_TEST_MAP = JSON.stringify({
+            scenario: {},
+            tag: { glink: { text: { "日本語": "" } } },
+            chara: {},
+            image: {}
+        });
+
+        let autoTransSupported = true;
+        let hasShownNoAutoTransAlert = false;
 
         function mapLocaleTagToLang(tag) {
             if (!tag || typeof tag !== "string") return null;
             const normalized = tag.trim().toLowerCase().replace(/_/g, "-");
             if (!normalized) return null;
-
             if (VALID_LANGS.has(normalized)) return normalized;
-
             if (normalized.startsWith("zh")) {
                 if (
                     normalized.includes("hant") ||
@@ -404,11 +450,9 @@
                 }
                 return VALID_LANGS.has("zh-hans") ? "zh-hans" : "zh-hant";
             }
-
             if (normalized.startsWith("pt")) {
                 return VALID_LANGS.has("pt-br") ? "pt-br" : "en";
             }
-
             const primary = normalized.split("-")[0];
             return VALID_LANGS.has(primary) ? primary : null;
         }
@@ -418,12 +462,10 @@
                 ...(Array.isArray(navigator.languages) ? navigator.languages : []),
                 navigator.language
             ];
-
             for (const tag of candidates) {
                 const matched = mapLocaleTagToLang(tag);
                 if (matched) return matched;
             }
-
             return VALID_LANGS.has("en") ? "en" : LANGUAGES[0][0];
         }
 
@@ -452,9 +494,32 @@
             }
         }
 
+        async function checkExternalTranslationSupport() {
+            const body = new URLSearchParams({
+                work_id: "14813",
+                scenario: "title_screen.ks",
+                lang: "JA",
+                map_trans: TRANS_TEST_MAP
+            });
+
+            try {
+                const response = await fetch(TRANS_TEST_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+                    },
+                    body: body.toString()
+                });
+                return response.ok;
+            } catch {
+                return false;
+            }
+        }
+
         async function launchGame(lang, isFullscreen) {
+            const langParam = autoTransSupported ? lang.toUpperCase() : "default";
             const params = new URLSearchParams({
-                lang: lang.toUpperCase(),
+                lang: langParam,
                 work_id: parseInt((await window.__TAURI__.app.getIdentifier()).match(/[0-9]+$/)),
                 "fullscreen": isFullscreen ? "yes" : "no"
             });
@@ -465,10 +530,7 @@
         const hasSavedLang = VALID_LANGS.has(savedSettings.lang);
         let selectedLang = hasSavedLang ? savedSettings.lang : detectBrowserLanguage();
         const initialFullscreen = typeof savedSettings.fullscreen === "boolean" ? savedSettings.fullscreen : false;
-
-        if (savedSettings.skipLauncher === true) {
-            launchGame(selectedLang, initialFullscreen);
-        }
+        const shouldSkipLauncher = savedSettings.skipLauncher === true;
 
         const fullscreenCheckbox = document.getElementById("fullscreen");
         fullscreenCheckbox.checked = initialFullscreen;
@@ -479,7 +541,10 @@
         const cover = document.getElementById("game-cover");
         cover.src = GAME.cover;
         cover.hidden = false;
-        cover.addEventListener("error", () => { cover.hidden = true; });
+        cover.addEventListener("error", () => {
+            cover.hidden = true;
+        });
+
         document.getElementById("game-author").textContent = GAME.author;
 
         const startButton = document.getElementById("start");
@@ -489,7 +554,9 @@
             const ui = getUiText(lang);
             document.documentElement.lang = ui.htmlLang;
             document.getElementById("page-title").textContent = ui.pageTitle;
-            document.getElementById("label-language").textContent = ui.languageSection;
+            document.getElementById("label-language").textContent = autoTransSupported
+                ? ui.languageSection
+                : (ui.currentLanguageSection || ui.languageSection);
             document.getElementById("label-game-info").textContent = ui.gameInfoSection;
             cover.alt = ui.coverAlt;
             document.getElementById("label-display-mode").textContent = ui.displayModeSection;
@@ -508,7 +575,7 @@
             applyUiLanguage(lang);
             document.getElementById("game-title").textContent = GAME.titles?.[lang] ?? "";
             document.getElementById("game-intro").textContent = GAME.intros?.[lang] ?? "";
-            if (persist) {
+            if (persist && autoTransSupported) {
                 saveSettings({ lang });
             }
         }
@@ -523,6 +590,7 @@
             button.addEventListener("click", () => selectLanguage(code, true));
             list.appendChild(button);
         });
+
         selectLanguage(selectedLang, false);
 
         function setButtonsDisabled(disabled) {
@@ -533,7 +601,11 @@
         startButton.addEventListener("click", async () => {
             setButtonsDisabled(true);
             const isFullscreen = fullscreenCheckbox.checked;
-            saveSettings({ lang: selectedLang, fullscreen: isFullscreen });
+            if (autoTransSupported) {
+                saveSettings({ lang: selectedLang, fullscreen: isFullscreen });
+            } else {
+                saveSettings({ fullscreen: isFullscreen });
+            }
             await launchGame(selectedLang, isFullscreen);
         });
 
@@ -541,16 +613,36 @@
             const ui = getUiText(selectedLang);
             const confirmed = window.confirm(ui.confirmSkip);
             if (!confirmed) return;
-
             setButtonsDisabled(true);
             const isFullscreen = fullscreenCheckbox.checked;
-            saveSettings({
-                lang: selectedLang,
-                fullscreen: isFullscreen,
-                skipLauncher: true
-            });
+            if (autoTransSupported) {
+                saveSettings({ lang: selectedLang, fullscreen: isFullscreen, skipLauncher: true });
+            } else {
+                saveSettings({ fullscreen: isFullscreen, skipLauncher: true });
+            }
             await launchGame(selectedLang, isFullscreen);
         });
+
+        async function initLauncher() {
+            const supported = await checkExternalTranslationSupport();
+            autoTransSupported = supported;
+
+            if (!autoTransSupported) {
+                applyUiLanguage(selectedLang);
+                if (!shouldSkipLauncher && !hasShownNoAutoTransAlert) {
+                    hasShownNoAutoTransAlert = true;
+                    window.alert(getUiText(selectedLang).noAutoTransAlert);
+                }
+            }
+
+            if (shouldSkipLauncher) {
+                setButtonsDisabled(true);
+                await launchGame(selectedLang, initialFullscreen);
+            }
+        }
+
+        initLauncher();
     </script>
 </body>
+
 </html>
