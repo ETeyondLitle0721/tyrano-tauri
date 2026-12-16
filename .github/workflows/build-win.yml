@@ -1,0 +1,60 @@
+name: Build Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      game_id:
+        description: "游戏 ID（novelgame.jp）"
+        required: true
+        type: string
+      game_name:
+        description: "Release 名称"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch metadata
+        run: node scripts/build.js metadata ${{ inputs.game_id }}
+
+      - name: Prepare resources
+        run: node scripts/build.js prepare ${{ inputs.game_id }}
+
+      - name: Build
+        run: node scripts/build.js build ${{ inputs.game_id }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ inputs.game_id }}
+          path: src-tauri/target/release/bundle/
+          if-no-files-found: error
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.game_id }}
+          name: ${{ inputs.game_name }}
+          files: src-tauri/target/release/bundle/**/*
+          fail_on_unmatched_files: true

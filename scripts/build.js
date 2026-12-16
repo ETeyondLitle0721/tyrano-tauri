@@ -10,11 +10,21 @@ import logger from "./depends/logger.js";
 const ROOT = process.cwd();
 const SRC_DIR = path.join(ROOT, "src");
 const TAURI_CONF = path.join(ROOT, "src-tauri", "tauri.conf.json");
+const METADATA_PATH = path.join(ROOT, "game-metadata.json");
 
-const game_id = process.argv[2];
-const electron_file = process.argv[3];
-if (!game_id || !/^\d+$/.test(game_id)) {
-    logger.terror("用法: node scripts/build.js <game_id> [electron_file]");
+const STAGES = new Set(["all", "metadata", "prepare", "build"]);
+let stage = "all", game_id, electron_file;
+if (STAGES.has(process.argv[2])) {
+    stage = process.argv[2];
+    game_id = process.argv[3];
+    electron_file = process.argv[4];
+} else {
+    game_id = process.argv[2];
+    electron_file = process.argv[3];
+}
+
+if (stage !== "build" && (!game_id || !/^\d+$/.test(game_id))) {
+    logger.terror("用法: node scripts/build.js [all|metadata|prepare|build] <game_id> [electron_file]");
     process.exit(1);
 }
 
@@ -206,15 +216,22 @@ function run_command(command, args) {
     });
 }
 
-async function main() {
-    logger.tlog("build", game_id, "start");
+async function stage_metadata(game_id) {
+    logger.tlog("stage", "metadata", game_id);
+    const game_info = await get_game_info_by_game_id(game_id);
+    const download_info = await get_electron_url_by_game_id(game_id);
+    fs.writeFileSync(METADATA_PATH, JSON.stringify({ game_info, download_info }, null, 2));
+    logger.tlog("metadata", "saved to", METADATA_PATH);
+    logger.tinfo("游戏标题:", download_info.title);
+    return { game_info, download_info };
+}
+
+async function stage_prepare(game_id, electron_file, metadata) {
+    logger.tlog("stage", "prepare", game_id);
 
     const temp_dir = fs.mkdtempSync(path.join(os.tmpdir(), `tyrano-build-${game_id}-`));
     try {
-        const game_info = await get_game_info_by_game_id(game_id);
-        const download_info = await get_electron_url_by_game_id(game_id);
-        logger.tinfo("游戏标题:", download_info.title);
-
+        const { game_info, download_info } = metadata;
         let zip_path;
         if (electron_file) {
             zip_path = path.resolve(electron_file);
@@ -247,20 +264,20 @@ async function main() {
             fs.rmSync(old_node_modules, { recursive: true, force: true });
         }
 
+        const file_list = [
+            "index.html",
+            "game.html",
+            "main.js",
+            "package.json",
+            "preload.js",
+            "tyrano.icns",
+            "tyrano.ico"
+        ];
+
         let count = 0;
         for (const packed of asar.listPackage(asar_path)) {
             const in_archive = packed.replace(/^[\\/]/, "");
             const relative = in_archive.replace(/\\/g, "/");
-            const file_list = [
-                "index.html", 
-                "game.html", 
-                "main.js", 
-                "package.json", 
-                "preload.js",
-                "tyrano.icns",
-                "tyrano.ico"
-            ];
-
             if (file_list.includes(relative)) continue;
             if (relative.startsWith("node_modules/")) continue;
 
@@ -301,6 +318,7 @@ async function main() {
 
         const index_path = path.join(SRC_DIR, "index.html");
         let html = fs.readFileSync(index_path, "utf8");
+        html = html.replace(/const GAME = \{[\s\S]*?\n\};/, "const GAME = {};");
         if (!html.includes("const GAME = {};")) {
             throw new Error("index.html 中未找到 const GAME = {}; 占位符");
         }
@@ -319,11 +337,30 @@ async function main() {
 
         await run_command("npx", ["tauri", "icon", "--fit", "cover", cover_path]);
         logger.tlog("icon", "ready");
-
-        await run_command("npx", ["tauri", "build"]);
-        logger.tlog("build", "done");
+        logger.tlog("prepare", "done");
     } finally {
         fs.rmSync(temp_dir, { recursive: true, force: true });
+    }
+}
+
+async function stage_build() {
+    logger.tlog("stage", "build");
+    await run_command("npx", ["tauri", "build"]);
+    logger.tlog("build", "done");
+}
+
+async function main() {
+    if (stage === "metadata") {
+        await stage_metadata(game_id);
+    } else if (stage === "prepare") {
+        const metadata = JSON.parse(fs.readFileSync(METADATA_PATH, "utf8"));
+        await stage_prepare(game_id, electron_file, metadata);
+    } else if (stage === "build") {
+        await stage_build();
+    } else {
+        const metadata = await stage_metadata(game_id);
+        await stage_prepare(game_id, electron_file, metadata);
+        await stage_build();
     }
 }
 
