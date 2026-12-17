@@ -142,11 +142,8 @@
             color: var(--muted);
             font-size: 12px;
             line-height: 1.6;
-            display: -webkit-box;
-            line-clamp: 3;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+            white-space: pre-line;
+            text-align: left;
         }
 
         .fullscreen-row {
@@ -217,6 +214,24 @@
             opacity: .5;
             cursor: default;
             filter: none;
+        }
+
+        @media (max-width: 600px) {
+            .game {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .game-cover {
+                flex: none;
+                width: 110px;
+                height: auto;
+            }
+
+            .game-info {
+                width: 100%;
+                text-align: center;
+            }
         }
     </style>
 </head>

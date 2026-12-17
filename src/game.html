@@ -12,9 +12,11 @@
     <link href="./tyrano/libs/jquery-ui/jquery-ui.css" rel="stylesheet" />
 
     <script>
-        if (document.location.search.includes("fullscreen")) {
-            document.body.requestFullscreen();
-        }
+        document.addEventListener("click", () => {
+            if (document.location.search.includes("fullscreen")) {
+                document.body.requestFullscreen();
+            }
+        }, { "once": true });
     </script>
 
     <!-- jQuery -->
