@@ -345,7 +345,9 @@ async function stage_prepare(game_id, electron_file, metadata) {
 
 async function stage_build() {
     logger.tlog("stage", "build");
-    await run_command("npx", ["tauri", "build"]);
+    const args = ["tauri", "build"];
+    if (process.platform === "win32") args.push("--no-bundle");
+    await run_command("npx", args);
     logger.tlog("build", "done");
 }
 

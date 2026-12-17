@@ -97,11 +97,6 @@ jobs:
           Copy-Item $src.FullName "dist-portable/${name}-portable.exe"
       - uses: actions/upload-artifact@v4
         with:
-          name: bundle-windows
-          path: src-tauri/target/release/bundle/
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
           name: portable-windows
           path: dist-portable/
           if-no-files-found: error
@@ -211,10 +206,6 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: bundle-windows
-          path: dist/windows
-      - uses: actions/download-artifact@v4
-        with:
           name: portable-windows
           path: dist/portable
       - uses: actions/download-artifact@v4
@@ -226,8 +217,6 @@ jobs:
           tag_name: ${{ inputs.game_id }}
           name: ${{ inputs.game_name }}
           files: |
-            dist/windows/**/*.exe
-            dist/windows/**/*.msi
             dist/portable/*.exe
             dist/android/**/*.apk
           fail_on_unmatched_files: true
