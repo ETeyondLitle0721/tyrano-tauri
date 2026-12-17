@@ -13,7 +13,10 @@
 
     <script>
         document.addEventListener("click", () => {
-            if (document.location.search.includes("fullscreen")) {
+            const queryString = window.location.search;
+            const params = new URLSearchParams(queryString);
+
+            if (params.get("fullscreen") === "yes") {
                 document.body.requestFullscreen();
             }
         }, { "once": true });
