@@ -34,7 +34,7 @@ const language_list = [
 
 async function get_electron_url_by_game_id(game_id) {
     const html_text = (await axios.get("https://novelgame.jp/games/download/win/" + game_id, {
-        headers: { Referer: "https://novelgame.jp/" }
+        "headers": { "Referer": "https://novelgame.jp/" }
     })).data;
 
     logger.tlog("url", game_id, "ready");
@@ -45,7 +45,8 @@ async function get_electron_url_by_game_id(game_id) {
     return {
         "id": +game_id,
         "title": keywords[1],
-        "url": url[1]
+        "url": url[1],
+        "icon": "https://novelgame.jp/files/icon/" + game_id + "_pwa_icon.png"
     };
 }
 
@@ -88,7 +89,7 @@ async function get_game_info_by_game_id(game_id) {
     });
 
     return Object.assign(Object.fromEntries(Object.entries(Object.groupBy(fulfilled,
-        ({ language }) => language)).map(([language, [{ language: _, ...info }]]) => [
+        ({ language }) => language)).map(([language, [{ "language": _, ...info }]]) => [
         language, info
     ])), { "id": +game_id, ...extras });
 }
@@ -125,7 +126,7 @@ function render_progress(received, total, speed) {
 
 function download_file(url, dest, headers = {}, on_progress = null) {
     return new Promise((resolve, reject) => {
-        axios.get(url, { responseType: "stream", headers }).then((response) => {
+        axios.get(url, { "responseType": "stream", headers }).then((response) => {
             const out = fs.createWriteStream(dest);
             const total = Number(response.headers["content-length"]) || 0;
             let received = 0;
@@ -160,7 +161,7 @@ function download_file(url, dest, headers = {}, on_progress = null) {
 
 function unzip(zip_path, dest_dir) {
     return new Promise((resolve, reject) => {
-        yauzl.open(zip_path, { lazyEntries: true }, (err, zipfile) => {
+        yauzl.open(zip_path, { "lazyEntries": true }, (err, zipfile) => {
             if (err) return reject(err);
             const root = path.resolve(dest_dir);
             zipfile.readEntry();
@@ -171,11 +172,11 @@ function unzip(zip_path, dest_dir) {
                     return;
                 }
                 if (/\/$/.test(entry.fileName)) {
-                    fs.mkdirSync(target, { recursive: true });
+                    fs.mkdirSync(target, { "recursive": true });
                     zipfile.readEntry();
                     return;
                 }
-                fs.mkdirSync(path.dirname(target), { recursive: true });
+                fs.mkdirSync(path.dirname(target), { "recursive": true });
                 zipfile.openReadStream(entry, (stream_err, stream) => {
                     if (stream_err) return reject(stream_err);
                     const out = fs.createWriteStream(target);
@@ -192,7 +193,7 @@ function unzip(zip_path, dest_dir) {
 }
 
 function find_file(dir, name) {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    for (const entry of fs.readdirSync(dir, { "withFileTypes": true })) {
         const current = path.join(dir, entry.name);
         if (entry.isDirectory()) {
             const found = find_file(current, name);
@@ -207,7 +208,7 @@ function find_file(dir, name) {
 function run_command(command, args) {
     return new Promise((resolve, reject) => {
         const quoted = args.map((arg) => /\s/.test(arg) ? `"${arg}"` : arg);
-        const child = spawn(command, quoted, { shell: true, stdio: "inherit" });
+        const child = spawn(command, quoted, { "shell": true, "stdio": "inherit" });
         child.on("error", reject);
         child.on("exit", (code) => {
             if (code === 0) resolve();
@@ -245,14 +246,14 @@ async function stage_prepare(game_id, electron_file, metadata) {
             await download_file(
                 download_info.url,
                 zip_path,
-                { Referer: "https://novelgame.jp/" },
+                { "Referer": "https://novelgame.jp/" },
                 render_progress
             );
         }
         logger.tlog("download", "ready");
 
         const extract_dir = path.join(temp_dir, "extracted");
-        fs.mkdirSync(extract_dir, { recursive: true });
+        fs.mkdirSync(extract_dir, { "recursive": true });
         await unzip(zip_path, extract_dir);
         logger.tlog("unzip", "ready");
 
@@ -261,7 +262,7 @@ async function stage_prepare(game_id, electron_file, metadata) {
 
         const old_node_modules = path.join(SRC_DIR, "node_modules");
         if (fs.existsSync(old_node_modules)) {
-            fs.rmSync(old_node_modules, { recursive: true, force: true });
+            fs.rmSync(old_node_modules, { "recursive": true, "force": true });
         }
 
         const file_list = [
@@ -285,14 +286,14 @@ async function stage_prepare(game_id, electron_file, metadata) {
             if ("files" in info || "link" in info) continue;
 
             const target = path.join(SRC_DIR, ...relative.split("/"));
-            fs.mkdirSync(path.dirname(target), { recursive: true });
+            fs.mkdirSync(path.dirname(target), { "recursive": true });
             fs.writeFileSync(target, asar.extractFile(asar_path, in_archive));
             count++;
         }
         logger.tlog("asar", `${count} files extracted`);
 
         const cover_path = path.join(SRC_DIR, "cover.png");
-        await download_file(game_info.cover, cover_path);
+        await download_file(download_info.icon, cover_path);
         logger.tlog("cover", "ready");
 
         const config_path = path.join(SRC_DIR, "data", "system", "Config.tjs");
@@ -306,10 +307,10 @@ async function stage_prepare(game_id, electron_file, metadata) {
         }
 
         const game_data = {
-            cover: "./cover.png",
-            author: game_info.author,
-            titles: {},
-            intros: {}
+            "cover": "./cover.png",
+            "author": game_info.author,
+            "titles": {},
+            "intros": {}
         };
         for (const lang of language_list) {
             game_data.titles[lang] = game_info[lang]?.title ?? "";
@@ -339,7 +340,7 @@ async function stage_prepare(game_id, electron_file, metadata) {
         logger.tlog("icon", "ready");
         logger.tlog("prepare", "done");
     } finally {
-        fs.rmSync(temp_dir, { recursive: true, force: true });
+        fs.rmSync(temp_dir, { "recursive": true, "force": true });
     }
 }
 

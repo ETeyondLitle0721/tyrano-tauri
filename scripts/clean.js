@@ -13,7 +13,7 @@ if (!fs.existsSync(SRC_DIR)) {
 let removed = 0;
 for (const entry of fs.readdirSync(SRC_DIR)) {
     if (KEEP.has(entry)) continue;
-    fs.rmSync(path.join(SRC_DIR, entry), { recursive: true, force: true });
+    fs.rmSync(path.join(SRC_DIR, entry), { "recursive": true, "force": true });
     removed++;
 }
 logger.tlog("clean", `已删除 ${removed} 项`);
@@ -29,7 +29,7 @@ if (fs.existsSync(index_path)) {
 }
 const cover_path = path.join("src-tauri/icons");
 if (fs.existsSync(cover_path)) {
-    fs.rmSync(cover_path, { recursive: true, force: true });
+    fs.rmSync(cover_path, { "recursive": true, "force": true });
     logger.tlog("clean", "已删除 src-tauri/icons 目录");
 }
 

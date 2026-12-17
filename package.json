@@ -7,7 +7,10 @@
     "tauri": "tauri"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2"
+    "@eslint/js": "^10.0.1",
+    "@tauri-apps/cli": "^2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
   },
   "dependencies": {
     "@electron/asar": "^4.3.4",
