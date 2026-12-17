@@ -86,10 +86,23 @@ jobs:
           name: prepared-tauri
           path: src-tauri/
       - run: node scripts/build.js build ${{ inputs.game_id }}
+
+      - name: Prepare portable exe
+        shell: pwsh
+        run: |
+          $src = Get-ChildItem -Path src-tauri/target/release -Filter *.exe | Where-Object { $_.Name -notlike '*-setup.exe' } | Select-Object -First 1
+          if (-not $src) { throw '主程序 exe 未找到' }
+          New-Item -ItemType Directory -Force -Path dist-portable | Out-Null
+          Copy-Item $src.FullName "dist-portable/NovelGame-${{ inputs.game_id }}-portable.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: bundle-windows
           path: src-tauri/target/release/bundle/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-windows
+          path: dist-portable/
           if-no-files-found: error
 
   build-android:
@@ -201,6 +214,10 @@ jobs:
           path: dist/windows
       - uses: actions/download-artifact@v4
         with:
+          name: portable-windows
+          path: dist/portable
+      - uses: actions/download-artifact@v4
+        with:
           name: bundle-android
           path: dist/android
       - uses: softprops/action-gh-release@v2
@@ -210,5 +227,6 @@ jobs:
           files: |
             dist/windows/**/*.exe
             dist/windows/**/*.msi
+            dist/portable/*.exe
             dist/android/**/*.apk
           fail_on_unmatched_files: true
