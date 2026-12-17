@@ -112,7 +112,7 @@ jobs:
         with:
           packages: platform-tools
       - name: Install Android SDK components
-        run: yes | sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;26.3.11579264"
+        run: yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;26.3.11579264"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
@@ -128,10 +128,10 @@ jobs:
       - name: Init Android project
         run: npx tauri android init --ci
 
-      - name: Pin compileSdk/targetSdk to 35
+      - name: Pin compileSdk/targetSdk to 36
         run: |
-          sed -i 's/compileSdk = 37/compileSdk = 35/' src-tauri/gen/android/app/build.gradle.kts
-          sed -i 's/targetSdk = 37/targetSdk = 35/' src-tauri/gen/android/app/build.gradle.kts
+          sed -i 's/compileSdk = 37/compileSdk = 36/' src-tauri/gen/android/app/build.gradle.kts
+          sed -i 's/targetSdk = 37/targetSdk = 36/' src-tauri/gen/android/app/build.gradle.kts
 
       - name: Restore signing keystore
         env:
