@@ -115,7 +115,7 @@ jobs:
         run: yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;26.3.11579264"
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+          targets: aarch64-linux-android,armv7-linux-androideabi
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v4
         with:
@@ -179,7 +179,7 @@ jobs:
           NODE
 
       - name: Build Android release (split per ABI)
-        run: npx tauri android build --apk --split-per-abi
+        run: npx tauri android build --apk --split-per-abi --target aarch64 armv7
 
       - name: Clean signing files
         if: always()
