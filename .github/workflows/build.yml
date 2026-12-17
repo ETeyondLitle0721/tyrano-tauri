@@ -93,7 +93,8 @@ jobs:
           $src = Get-ChildItem -Path src-tauri/target/release -Filter *.exe | Where-Object { $_.Name -notlike '*-setup.exe' } | Select-Object -First 1
           if (-not $src) { throw '主程序 exe 未找到' }
           New-Item -ItemType Directory -Force -Path dist-portable | Out-Null
-          Copy-Item $src.FullName "dist-portable/NovelGame-${{ inputs.game_id }}-portable.exe"
+          $name = [IO.Path]::GetFileNameWithoutExtension($src.Name)
+          Copy-Item $src.FullName "dist-portable/${name}-portable.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: bundle-windows
